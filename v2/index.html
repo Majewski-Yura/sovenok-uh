@@ -323,6 +323,12 @@ label.f{display:block;margin-top:14px;font-size:16px}
 }
 /* кругосветка Топы — яркая карта */
 #owlTrip{display:none}
+#tripPayPanel{box-sizing:border-box;width:min(100%,560px);margin:0 auto 12px;padding:12px 16px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;background:#f2ecff;color:#24163d;border:1px solid #dbcaf8;border-radius:18px}
+#tripPayPanel [hidden],#tripPayPanel[hidden]{display:none}
+#tripPayText{flex:1 1 180px;margin:0;font-weight:700}
+#tripPayPanel button{min-height:44px;padding:8px 14px;border:1px solid #6742a1;border-radius:12px;background:#fff;color:#38215d;font:inherit;font-weight:700;cursor:pointer}
+#tripPayPanel #tripPayConfirm{background:#603b98;color:#fff}
+#tripPayPanel button:focus-visible,#tripPayText:focus-visible{outline:2px solid #40266c;outline-offset:2px}
 #tripMap{position:relative;width:100%;max-width:520px;margin:10px auto 0}
 @media (min-width:1100px){#tripMap{max-width:none}.tsea.wide{aspect-ratio:1000/560}.tsea.wide .tisl{width:19%}.tsea.wide .tboat{width:11%}.tsea.wide .tname{font-size:15px}.tisle{max-width:760px;margin:0 auto}}
 .ttop{display:flex;justify-content:space-between;align-items:center;position:absolute;left:10px;right:10px;top:10px;z-index:6}
@@ -1183,6 +1189,11 @@ html.preview-club-home{overflow:hidden}
     <div class="stage">
       <div id="owlTrip"></div>
       <div class="bubble" id="tripSay"><button class="say" aria-label="Послушать"><img src="img/ic/speaker.webp" alt=""></button><span></span></div>
+    </div>
+    <div id="tripPayPanel" hidden role="group" aria-labelledby="tripPayText">
+      <p id="tripPayText" tabindex="-1"></p>
+      <button type="button" id="tripPayConfirm" hidden></button>
+      <button type="button" id="tripPayCancel">Закрыть</button>
     </div>
     <div id="tripMap"></div>
   </section>
@@ -3811,11 +3822,33 @@ function tripClock(ii){const t=Math.max(0,Math.ceil(tripLeft(ii)/1000)),z=n=>Str
 let tripTick=null;
 function tripTickStart(){clearInterval(tripTick);tripTick=setInterval(()=>{const on=document.getElementById('trip');if(!on||!on.classList.contains('on')){clearInterval(tripTick);return}
   document.querySelectorAll('.tbadge.time').forEach(b=>{const ii=+b.dataset.ii;if(tripLeft(ii)<=0){clearInterval(tripTick);renderTrip();return}b.innerHTML=tripClock(ii)})},1000)}
-let tripPayAsk=null;
-function tripPay(ii){if(ii===FOOD_ISLAND&&tripState(ii)!=='pay')return;const p=tripPrice(ii);
-  if(S.stars<p){say('trip','Чтобы открыть остров, нужно больше звёздочек. Собирай звёзды в уроках и возвращайся!');toast('Нужно ещё '+(p-S.stars)+' ⭐');return}
-  if(tripPayAsk!==ii){tripPayAsk=ii;say('trip','Остров уже можно открыть! Вход стоит звёздочки. Нажми на остров ещё раз — и поплыли!');toast('Вход: '+p+' ⭐. Нажми ещё раз');setTimeout(()=>{if(tripPayAsk===ii)tripPayAsk=null},8000);return}
-  tripPayAsk=null;S.stars-=p;T().paid=T().paid||{};T().paid[ii]=1;setStars();save();tripSnd('fan');say('trip','Ура! Остров открыт! Плывём!');renderTrip()}
+let tripPayAsk=null,tripPayReturn=null;
+const tripPayPanel=document.getElementById('tripPayPanel'),tripPayText=document.getElementById('tripPayText'),
+  tripPayConfirm=document.getElementById('tripPayConfirm'),tripPayCancel=document.getElementById('tripPayCancel');
+function tripPayClose(focusBack=false){
+  const previous=tripPayReturn;tripPayAsk=null;tripPayReturn=null;tripPayPanel.hidden=true;
+  if(focusBack&&previous?.isConnected)previous.focus({preventScroll:true});
+}
+tripPayCancel.onclick=()=>tripPayClose(true);
+tripPayPanel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();tripPayClose(true)}});
+function tripPay(ii,opener){
+  if(tripState(ii)!=='pay')return;
+  const p=tripPrice(ii),short=p-S.stars;
+  tripPayAsk=ii;tripPayReturn=opener||null;
+  tripPayText.textContent=short>0?'Не хватает звёзд: ещё '+short+' ⭐.':'«'+TRIP[ii].n+'»: вход за '+p+' ⭐.';
+  tripPayConfirm.textContent='Открыть за '+p+' ⭐';tripPayConfirm.hidden=short>0;
+  tripPayCancel.textContent=short>0?'Закрыть':'Отмена';
+  tripPayPanel.hidden=false;tripPayPanel.scrollIntoView({block:'nearest'});tripPayText.focus({preventScroll:true});
+}
+tripPayConfirm.onclick=()=>{
+  const ii=tripPayAsk;
+  if(ii===null||tripPayPanel.hidden||!document.getElementById('trip').classList.contains('on'))return;
+  if(tripState(ii)!=='pay'){tripPayClose(true);return}
+  const p=tripPrice(ii);
+  if(S.stars<p){tripPay(ii,tripPayReturn);return}
+  tripPayClose();S.stars-=p;T().paid=T().paid||{};T().paid[ii]=1;setStars();save();tripSnd('fan');renderTrip();
+  say('trip','Ура! Остров открыт! Плывём!');document.querySelectorAll('#tripMap .tisl')[ii]?.focus({preventScroll:true});
+};
 function tripOpen(ii,wi,si){const D=T().done;
   if(tripState(ii)!=='open')return false;
   if(si>0)return !!D[tripKey(ii,wi,si-1)];
@@ -3834,7 +3867,7 @@ function tripNextStop(){const D=T().done;for(let ii=0;ii<TRIP.length;ii++){const
   if(tripExamOpen(ii)&&!D[ii+'-exam'])return {ii,wi:'exam'}}return null}
 function tripGoBtn(){const n=tripNextStop(),b=document.createElement('button');b.className='tgo';
   if(!n&&!T().done[FOOD_ISLAND+'-exam']&&tripState(FOOD_ISLAND)==='time'){b.innerHTML='Следующий: Вкусный остров<small>До открытия смотри таймер на карте</small>';b.onclick=()=>say('trip','До открытия Вкусного острова смотри таймер на карте.');return b}
-  if(!n&&!T().done[FOOD_ISLAND+'-exam']&&tripState(FOOD_ISLAND)==='pay'){b.innerHTML='Открыть Вкусный остров<small>Вход: 100 ⭐</small>';b.onclick=()=>tripPay(FOOD_ISLAND);return b}
+  if(!n&&!T().done[FOOD_ISLAND+'-exam']&&tripState(FOOD_ISLAND)==='pay'){b.innerHTML='Открыть Вкусный остров<small>Вход: 100 ⭐</small>';b.onclick=()=>tripPay(FOOD_ISLAND,b);return b}
   if(!n){b.innerHTML='Все острова пройдены!<small>Новые скоро появятся</small>';b.onclick=()=>say('trip','Ты прошла всё, что есть! Скоро я приплыву с новым островом.');return b}
   const I=TRIP[n.ii];b.innerHTML=(n.wi==='exam'?'Экзамен острова ▶':n.si===3?'Тест недели ▶':'Плыть дальше ▶')+'<small></small>';
   b.querySelector('small').textContent=n.wi==='exam'?I.n:'Неделя '+(n.wi+1)+' · '+(n.si===3?'тест':'остановка '+(n.si+1))+' · '+I.weeks[n.wi].t;
@@ -3849,7 +3882,7 @@ function confirmPreviewTripActivity(){if(previewTripOrigin==='home'&&!previewTri
 /* облачко Топы живёт поверх сцены и само сворачивается в кружок с Топой */
 let tripBubT=null;
 function tripBubShow(){const b=document.getElementById('tripSay');if(!b)return;b.classList.remove('min');clearTimeout(tripBubT);tripBubT=setTimeout(()=>b.classList.add('min'),8000)}
-function renderTrip(){if(previewTripOrigin!=="home"||previewTripEntered)tripPaintGifts();
+function renderTrip(){tripPayClose();if(previewTripOrigin!=="home"||previewTripEntered)tripPaintGifts();
   const D=T().done,box=document.getElementById('tripMap'),bub=document.getElementById('tripSay');if(bub)bub.remove();box.innerHTML='';
   const stamps=Object.keys(D).filter(k=>/-3$/.test(k)).length,flags=Object.keys(D).filter(k=>/-exam$/.test(k)).length;
   const top=document.createElement('div');top.className='ttop';
@@ -3879,7 +3912,7 @@ function tripWorld(box,D){
     e.querySelector('.tname').textContent=I.n;
     const bd=e.querySelector('.tbadge');if(bd){if(clock){bd.innerHTML=tripClock(ii);tripTickStart()}else bd.textContent='Вход '+tripPrice(ii)+' ⭐'}
     e.onclick=()=>{const st=tripState(ii);if(st==='open'){confirmPreviewTripActivity();tripSnd('go');tripView=ii;renderTrip();return}
-      if(st==='pay'){tripPay(ii);return}
+      if(st==='pay'){tripPay(ii,e);return}
       if(st==='time'){say('trip','Этот остров откроется совсем скоро! Я считаю дни. А пока можно повторить слова на прошлом острове.');toast('«'+I.n+'» откроется '+tripLeftTxt(ii));return}
       say('trip',st==='fill'?'Этот остров ещё в тумане. Скоро я приплыву туда с новыми словами!':'Этот остров в тумане! Сдай экзамен острова «'+TRIP[ii-1].n+'», и туман разлетится.')};
     sea.appendChild(e)});
