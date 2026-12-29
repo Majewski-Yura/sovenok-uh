@@ -18,7 +18,7 @@ function home(mode){changeCatalogueRoute(null,typeof mode==='string'?mode:'push'
  }
  if(catalogueHiddenCourses.has(c.id))continue;
  if(c.id==='code'){g.append(workshopEntrance('maker','Сделай свою игру','6 шагов · игра меняется на глазах','game-maker/index.html'));continue}
- g.append(card(c.title,c.id==='be'?c.lessons.length+' уроков · звёзды за прохождение':c.id==='en'?c.lessons.length+' уроков · тренажёр':(workshopIds.has(c.id)?c.lessons.length+(c.lessons.length===24?' урока':' уроков'):c.lessons.length+' уроков'),()=>list(c),'courseCard'))}
+ g.append(card(c.title,c.id==='be'?c.lessons.length+' уроков · звёзды за прохождение':c.id==='ru'?'42 урока · тренажёр':c.id==='en'?c.lessons.length+' уроков · тренажёр':(workshopIds.has(c.id)?c.lessons.length+(c.lessons.length===24?' урока':' уроков'):c.lessons.length+' уроков'),()=>list(c),'courseCard'))}
  g.append(workshopEntrance('geography','География с Ух','63 урока · 195 стран, флаги и карты','geography/index.html'));app.append(g)}
 function workshopEntrance(id,title,note,href){const a=el('a','','courseCard workshop-entrance');a.href=href;a.target='_top';a.dataset.workshop=id;a.append(el('strong',title),el('span',note,'cardNote'));return a}
 function list(c,mode){
@@ -106,7 +106,7 @@ function start(c,l,onlyExam=false){
    });
    return;
  }
- if(c.id==='en'&&customElements.get('uh-sky')){
+ if((c.id==='en'||c.id==='ru'&&window.UhRu)&&customElements.get('uh-sky')){
   clear();
   const sky=document.createElement('uh-sky');
   app.append(sky);
@@ -273,9 +273,9 @@ function end(){
  if(pass){completed.set(l.id,{correctFirst,count});window.topouhCourseRecord?.(l.id,correctFirst,count);}
  const {paper}=studioLayout(c,l,pass?'Получилось! Можно начать следующий урок или повторить эту тему.':'Теперь ты знаешь, что было трудным. Потренируйся и попробуй ещё раз.',pass);
  const other=c.id==='en'?(c.lessons.slice(c.lessons.indexOf(l)+1).find(t=>!window.topouhCourseHasPassed?.(t.id)&&window.topouhCourseCanStart?.(c.id,t.id))||c.lessons.find(t=>!window.topouhCourseHasPassed?.(t.id)&&window.topouhCourseCanStart?.(c.id,t.id))):c.lessons[c.lessons.indexOf(l)+1];
- if((c.id==='en'||c.id==='math')&&pass&&customElements.get('uh-sky-award')){
+ if((c.id==='en'||c.id==='math'||c.id==='ru'&&window.UhRu)&&pass&&customElements.get('uh-sky-award')){
   const result=document.createElement('uh-sky-award');
-  paper.parentNode.replaceWith(result);result.start(l,c.lessons.indexOf(l),c.id==='math'?customElements.get('uh-reef')?.awardSea?.():null);
+  paper.parentNode.replaceWith(result);result.start(l,c.lessons.indexOf(l),c.id==='math'?customElements.get('uh-reef')?.awardSea?.():c.id==='ru'?window.UhRu.scene:null);
   const actions=studioActions(result.parentNode);
   actions.style.cssText='display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:18px auto';
   if(other)actions.append(bn('Следующая тема','ls-primary',()=>start(c,other)));
@@ -290,7 +290,7 @@ function end(){
  if(l.practical)paper.append(el('p','Попробуй на бумаге: '+l.practical,'ls-mission'));
  const actions=studioActions(paper);
  if(pass&&other)actions.append(bn(c.id==='lab'?'Дальше: '+other.title:'Следующая тема','ls-primary',()=>start(c,other)));
- if(!pass)actions.append(bn('Повторить мини-экзамен','ls-primary',c.id==='en'&&customElements.get('uh-sky')?()=>start(c,l,true):c.id==='math'&&customElements.get('uh-reef')?()=>{
+ if(!pass)actions.append(bn('Повторить мини-экзамен','ls-primary',(c.id==='en'||c.id==='ru'&&window.UhRu)&&customElements.get('uh-sky')?()=>start(c,l,true):c.id==='math'&&customElements.get('uh-reef')?()=>{
    start(c,l);
    const reef=app.querySelector('uh-reef');
    if(reef){reef.stop();reef.i=5;reef.exam()}
@@ -479,7 +479,7 @@ function renderMath(c,moduleId){
   const info=el('div','','math-detail-info');
   const activities=el('div','','math-detail-pills');
   const n=Math.max(0,picked.steps.length-2);
-  activities.append(el('span',bel?'4 трэніровачныя заданні':c.id==='en'?'7 шагов тренировки':n+' тренировочных задания'),el('span',tr('Мини-экзамен · 2 задания')));
+  activities.append(el('span',bel?'4 трэніровачныя заданні':(c.id==='en'||c.id==='ru')?'7 шагов тренировки':n+' тренировочных задания'),el('span',tr('Мини-экзамен · 2 задания')));
   info.append(el('h3',tr('Что внутри')),activities);
   const main=feature(picked,(bel?'Тэма ':'Тема ')+j+(bel?' з ':' из ')+group.lessons.length,available?(passed.has(picked.id)?'Повторить урок':'Начать урок'):'');
 
