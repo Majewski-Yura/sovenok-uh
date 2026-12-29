@@ -93,7 +93,7 @@ function studioLayout(c,l,message,done=false,labTool=null,labRef=null,storyRef=n
  return {paper,side,scene,speech};
 }
 function studioActions(paper,...buttons){const row=el('div','','ls-actions');row.append(...buttons);paper.append(row);return row;}
-function start(c,l){
+function start(c,l,onlyExam=false){
  if(!window.topouhCourseCanStart?.(c.id,l.id))return list(c);
  active=c;current=l;index=0;correctFirst=0;mistake=false;locked=false;
  if(c.id==='math'&&/^math-(0[1-9]|[1-3]\d|4[0-2])$/.test(l.id)&&customElements.get('uh-reef')){
@@ -105,6 +105,16 @@ function start(c,l){
      correctFirst=score;index=current.steps.length;end();
    });
    return;
+ }
+ if(c.id==='en'&&customElements.get('uh-sky')){
+  clear();
+  const sky=document.createElement('uh-sky');
+  app.append(sky);
+  sky.start(l,c.lessons.indexOf(l),()=>showWorkshopModule(c,l),score=>{
+    if(!sky.isConnected||current!==l)return;
+    correctFirst=score;index=l.steps.length;end();
+  },onlyExam);
+  return;
  }
  const {paper}=studioLayout(c,l,l.intro);
  paper.append(el('span','✦ '+(window.topouhCourseHasPassed?.(l.id)?'Уже пройдена':'Новая тема'),'ls-typepill'));
@@ -262,7 +272,7 @@ function end(){
  const c=active,l=current,count=current.steps.length-examStartAt(),pass=correctFirst===count;
  if(pass){completed.set(l.id,{correctFirst,count});window.topouhCourseRecord?.(l.id,correctFirst,count);}
  const {paper}=studioLayout(c,l,pass?'Получилось! Можно начать следующий урок или повторить эту тему.':'Теперь ты знаешь, что было трудным. Потренируйся и попробуй ещё раз.',pass);
- const other=c.lessons[c.lessons.indexOf(l)+1];
+ const other=c.id==='en'?(c.lessons.slice(c.lessons.indexOf(l)+1).find(t=>!window.topouhCourseHasPassed?.(t.id)&&window.topouhCourseCanStart?.(c.id,t.id))||c.lessons.find(t=>!window.topouhCourseHasPassed?.(t.id)&&window.topouhCourseCanStart?.(c.id,t.id))):c.lessons[c.lessons.indexOf(l)+1];
  paper.append(el('span',pass?'✦ Проверка пройдена':'Мини-экзамен','ls-typepill'));
  heading(paper,pass?'Тема пройдена!':'Ещё немного практики');
  paper.append(el('p',correctFirst+' из '+count+' верно','ls-result-award result-pill'),
@@ -270,7 +280,7 @@ function end(){
  if(l.practical)paper.append(el('p','Попробуй на бумаге: '+l.practical,'ls-mission'));
  const actions=studioActions(paper);
  if(pass&&other)actions.append(bn(c.id==='lab'?'Дальше: '+other.title:'Следующая тема','ls-primary',()=>start(c,other)));
- if(!pass)actions.append(bn('Повторить мини-экзамен','ls-primary',c.id==='math'&&customElements.get('uh-reef')?()=>{
+ if(!pass)actions.append(bn('Повторить мини-экзамен','ls-primary',c.id==='en'&&customElements.get('uh-sky')?()=>start(c,l,true):c.id==='math'&&customElements.get('uh-reef')?()=>{
    start(c,l);
    const reef=app.querySelector('uh-reef');
    if(reef){reef.stop();reef.i=5;reef.exam()}
@@ -447,7 +457,7 @@ function renderMath(c,moduleId){
   if(!g.open)b.setAttribute('title',g.after);tabs.append(b);
  }
  const listBox=el('div','','math-topic-list'),expand=bn('','math-show-topics',()=>{mathExpanded=!mathExpanded;paintTopics();expand.focus()});
- const pinned=group.lessons.find(l=>l.id===upcoming?.id)||group.lessons[0];
+ const pinned=(c.id==='en'&&group.lessons.find(l=>!passed.has(l.id)&&window.topouhCourseCanStart(c.id,l.id)))||group.lessons.find(l=>l.id===upcoming?.id)||group.lessons[0];
  const initial=pinned;
  let picked=group.lessons.find(l=>l.id===mathSelection&&getStatus(l)!=='Пока закрыто')||initial;
  const headingBar=el('div','','math-sidebar-head');
@@ -459,7 +469,7 @@ function renderMath(c,moduleId){
   const info=el('div','','math-detail-info');
   const activities=el('div','','math-detail-pills');
   const n=Math.max(0,picked.steps.length-2);
-  activities.append(el('span',bel?'4 трэніровачныя заданні':n+' тренировочных задания'),el('span',tr('Мини-экзамен · 2 задания')));
+  activities.append(el('span',bel?'4 трэніровачныя заданні':c.id==='en'?'7 шагов тренировки':n+' тренировочных задания'),el('span',tr('Мини-экзамен · 2 задания')));
   info.append(el('h3',tr('Что внутри')),activities);
   const main=feature(picked,(bel?'Тэма ':'Тема ')+j+(bel?' з ':' из ')+group.lessons.length,available?(passed.has(picked.id)?'Повторить урок':'Начать урок'):'');
 
