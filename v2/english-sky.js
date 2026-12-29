@@ -201,7 +201,7 @@ class SkyAward extends HTMLElement{
    this.stop();r.querySelector('.sky-party')?.remove();shower(r.querySelector('article'),true);
    if(!this.available())return;
    window.TopouhAudio?.duck(true);
-   const fanfare=sea&&!l.id.startsWith('ru-')?window.UhMathSounds?.win:guideAudio('win');if(fanfare){this.fx=new Audio(fanfare);this.fx.volume=.22;this.fx.play().catch(()=>{})}
+   const fanfare=l.id.startsWith('math-')?window.UhMathSounds?.win:guideAudio('win');if(fanfare){this.fx=new Audio(fanfare);this.fx.volume=.22;this.fx.play().catch(()=>{})}
    const parts=n%2?['two','well']:['two','bravissimo'];
    const next=()=>{
     if(!this.available()||!parts.length){this.stop();return}
@@ -233,7 +233,7 @@ const loaded=new Map(),prefs=()=>window.TopouhAudio?.get?.()||{music:true,effect
 const soundIndex=w=>[...norm(w)].reduce((acc,c)=>acc+c.charCodeAt(0),0)%4;
 function bank(name){
  if(!loaded.has(name))loaded.set(name,new Promise(resolve=>{
-  const s=document.createElement('script');s.src=name==='ru'?'ru-sounds.js?v=1':'sky-'+name+'.js?v=1';s.onload=()=>resolve(true);s.onerror=()=>{loaded.delete(name);resolve(false)};document.head.append(s)
+  const s=document.createElement('script');s.src=name==='book'?'reading-sounds.js?v=1':name==='ru'?'ru-sounds.js?v=1':'sky-'+name+'.js?v=1';s.onload=()=>resolve(true);s.onerror=()=>{loaded.delete(name);resolve(false)};document.head.append(s)
  }));
  return loaded.get(name)
 }
@@ -244,7 +244,7 @@ class Sky extends HTMLElement{
   this.l=l;this.n=n;this.leave=leave;this.finish=finish;
   let turn=0;
   try{const key='uh-sky-turn-'+l.id;turn=Number(sessionStorage.getItem(key))||0;if(!onlyExam)sessionStorage.setItem(key,(turn+1)%5)}catch{}
-  this.ru=l.id.startsWith('ru-');Object.assign(this,this.ru?window.UhRu.course(l,n,turn):course(l,n,turn));
+  this.book=l.id.startsWith('reading-');this.ru=l.id.startsWith('ru-');Object.assign(this,this.book?window.UhReading.course(l,n,turn):this.ru?window.UhRu.course(l,n,turn):course(l,n,turn));
   this.i=onlyExam?7:0;this.score=0;
   const opt={signal:this.life.signal},r=this.root;
   r.addEventListener('click',e=>{
@@ -263,7 +263,7 @@ class Sky extends HTMLElement{
   const onChange=()=>{if(!prefs().effects)this.stop();this.mix();this.draw()};
   window.addEventListener('topouh-audio-change',onChange,opt);
   if(window.frameElement)window.parent.addEventListener('topouh-audio-change',onChange,opt);
-  if(prefs().effects){bank('guides').then(()=>this.mix());if(this.ru)bank('ru');else bank('words-'+soundIndex(this.stages.find(s=>s.heard).heard))}
+  if(prefs().effects){bank('guides').then(()=>this.mix());if(this.book)bank('book');else if(this.ru)bank('ru');else bank('words-'+soundIndex(this.stages.find(s=>s.heard).heard))}
   if(onlyExam)this.gate();else this.fresh()
  }
  visible(){return this.isConnected&&!document.hidden&&!window.frameElement?.hidden}
@@ -275,7 +275,7 @@ class Sky extends HTMLElement{
  mix(){
   if(!this.visible()||!prefs().music||!prefs().effects||!guideAudio('field')){this.bed?.pause();return}
   window.TopouhAudio?.duck(true);
-  if(!this.bed){this.bed=new Audio(guideAudio('field'));this.bed.loop=true;this.bed.volume=this.ru?.022:.038}
+  if(!this.bed){this.bed=new Audio(guideAudio('field'));this.bed.loop=true;this.bed.volume=this.book ? .018 : this.ru ? .022 : .038}
   this.bed.play().catch(()=>{})
  }
  effect(key){
@@ -287,7 +287,7 @@ class Sky extends HTMLElement{
   this.quiet();const ticket=this.ticket;
   const key=guide?'@'+word:norm(word);
   const special=guide&&cheerBank[word];
-  if(!special&&!window.UhSkyBank?.[key])await bank(guide&&word.startsWith('ru-')?'ru':guide?'guides':'words-'+soundIndex(word));
+  if(!special&&!window.UhSkyBank?.[key])await bank(guide&&word.startsWith('book-')?'book':guide&&word.startsWith('ru-')?'ru':guide?'guides':'words-'+soundIndex(word));
   const valid=()=>this.visible()&&ticket===this.ticket&&prefs().effects;
   if(!valid())return;
   let ended=false;
@@ -357,7 +357,7 @@ class Sky extends HTMLElement{
   if(this.i<7)this.speak(t.guide,true,()=>{if(this.ru&&this.t===t&&t.voice&&!this.lock)this.speak(t.voice,true)})
  }
  gate(){
-  this.quiet();this.examGate=true;this.lock=false;this.draw(true);this.speak(this.ru?'ru-exam':'test',true)
+  this.quiet();this.examGate=true;this.lock=false;this.draw(true);this.speak(this.book?'book-exam':this.ru?'ru-exam':'test',true)
  }
  drag(){
   const root=this.root;
@@ -393,7 +393,7 @@ class Sky extends HTMLElement{
   return this.selected
  }
  ready(){
-  const a=this.actual();
+  if(this.t.branches)return false;const a=this.actual();
   return Array.isArray(a)?a.length===this.t.answer.length&&!a.includes(null):a!==null
  }
  act(k,j,d){
@@ -405,12 +405,15 @@ class Sky extends HTMLElement{
    if(!on){window.skyPreviousMusic=prefs().music;api?.set('music',false)}
    else if(window.skyPreviousMusic)api?.set('music',true);
    api?.set('effects',on);
-   if(on){bank('guides').then(()=>this.mix());this.speak(this.examGate?(this.ru?'ru-exam':'test'):this.t.guide,true)}
+   if(on){bank('guides').then(()=>this.mix());this.speak(this.examGate?(this.book?'book-exam':this.ru?'ru-exam':'test'):this.t.guide,true)}
    this.draw();return
   }
   if(k==='begin')return this.fresh();
   if(this.examGate)return;
   const {t,i,slots}=this;
+  if(this.book&&k==='branch'&&t.branches&&!this.lock){
+   this.t=t.branches[j];this.selected=null;this.note='';this.tip=false;this.bad=false;this.effect('wind');this.draw(true);return
+  }
   if(k==='next'&&this.lock){
    if(++this.i===9)return this.finish(this.score);
    return this.i===7?this.gate():this.fresh()
@@ -477,10 +480,10 @@ class Sky extends HTMLElement{
   const active=(yes)=>yes?' on':'',off=lock?'disabled':'';
   const tray=(items)=>`<div class="tray">${items.join('')}</div>`;
   const image=(v)=>this.art(v[2])+'<small>'+esc(v[1])+'</small>';
-  const cue=(s)=>`<div class="cue" lang="${this.ru?'ru':'en'}" >${esc(s)}</div>`;
+  const cue=(s)=>`<div class="cue" lang="${(this.ru||this.book)?'ru':'en'}" >${esc(s)}</div>`;
   if(k==='visit')return tray(vocab.map(([en,ru,id],j)=>{
    const seen=opened.includes(j);
-   return `<button class="card visit${active(seen)}" data-do="open" data-i="${j}" aria-label="${esc(ru+(seen?', '+en:''))}"><span class="badge">${seen?icon('check',17):j+1}</span>${this.art(id)}<b lang="${this.ru?'ru':'en'}" >${seen?esc(en):'?'}</b><small>${esc(ru)}</small></button>`
+   return `<button class="card visit${active(seen)}" data-do="open" data-i="${j}" aria-label="${esc(ru+(seen?', '+en:''))}"><span class="badge">${seen?icon('check',17):j+1}</span>${this.art(id)}<b lang="${(this.ru||this.book)?'ru':'en'}" >${seen?esc(en):'?'}</b><small>${esc(ru)}</small></button>`
   }));
   if(k==='route'){
    return cue(t.route.join('  →  '))+tray(t.pool.map(j=>`<button class="card${active(path.includes(j))}" data-do="path" data-i="${j}" ${path.includes(j)||lock?'disabled':''}>${image(vocab[j])}<span class="badge">${path.includes(j)?path.indexOf(j)+1:'·'}</span></button>`))+(!lock?`<button data-do="undo" ${path.length?'':'disabled'}>${icon('undo')} Отменить шаг</button>`:'')
@@ -496,12 +499,12 @@ class Sky extends HTMLElement{
     const [text,id]=t.cards[j],back=memory&&hiddenCards&&!lock;
     return `<button data-do="choose" data-i="${j}" class="card ${id?'':'words'}${active(selected===j)}${back?' back':''}${lock&&j===t.answer?' right':''}${this.bad&&selected===j?' missed':''}" ${lock||memory&&!hiddenCards?'disabled':''} aria-pressed="${selected===j}">${back?`<span>${p+1}</span>`:this.art(id)+'<b>'+esc(text)+'</b>'}</button>`
    }));
-   return lead+cards+(memory&&!lock?`<button data-do="hide" class="${hiddenCards?'':'hear'}">${hiddenCards?'Посмотреть снова':(this.ru?'Спрятать':'Запомнил')}</button>`:'')
+   return lead+cards+(memory&&!lock?`<button data-do="hide" class="${hiddenCards?'':'hear'}">${hiddenCards?'Посмотреть снова':(this.book||this.ru?'Спрятать':'Запомнил')}</button>`:'')
   }
   const pair=k==='pair',spell=k==='spell';
   const line=slots.map((v,i)=>{
    const label=v===null?(pair?'+':i+1):esc(t.pool[v]);
-   return `<button data-do="slot" class="slot${active(this.target===i)}${v!==null?' filled':''}${this.bad&&v!==null&&t.pool[v]!==t.answer[i]?' missed':''}" data-i="${i}" ${off} aria-label="${pair&&this.ru?esc(vocab[t.dest[i]][1])+', ':''}Место ${i+1}, ${v===null?'пусто':label}">${pair?image(vocab[t.dest[i]]):''}<b>${label}</b></button>`
+   return `<button data-do="slot" class="slot${active(this.target===i)}${v!==null?' filled':''}${this.bad&&v!==null&&t.pool[v]!==t.answer[i]?' missed':''}" data-i="${i}" ${off} aria-label="${pair&&(this.ru||this.book)?esc(vocab[t.dest[i]][1])+', ':''}Место ${i+1}, ${v===null?'пусто':label}">${pair?image(vocab[t.dest[i]]):''}<b>${label}</b></button>`
   }).join('');
   const parts=t.pool.map((s,i)=>`<button data-do="tile" class="tile${active(selected===i)}" data-i="${i}" ${slots.includes(i)||lock?'disabled':''}>${esc(s)}</button>`).join('');
   return clue+`<div class="assembly ${pair?'pairs':''}">${esc(t.prefix||'')}${line}${esc(t.suffix||'')}</div><div class="pieces">${parts}</div>`
@@ -510,30 +513,30 @@ class Sky extends HTMLElement{
   const {root:r,t,i,lock,examGate:gate,l,bad}=this,exam=i>=7,on=prefs().effects;
   const focused=r.activeElement?.dataset;
   if(!r.querySelector('main')){
-   r.innerHTML=`<style>${css}${this.ru?window.UhRu.style:''}</style><main><nav></nav><div class="world"><div class="land">${this.ru?window.UhRu.scene:landscape}</div><div class="kite">${this.ru?'':kite(this.n%4)}</div><section></section></div><footer></footer></main>`;
+   r.innerHTML=`<style>${css}${this.book?window.UhReading.style:this.ru?window.UhRu.style:''}</style><main><nav></nav><div class="world"><div class="land">${this.book?window.UhReading.scene:this.ru?window.UhRu.scene:landscape}</div><div class="kite">${this.book||this.ru?'':kite(this.n%4)}</div><section></section></div><footer></footer></main>`;
   }
   const nav=r.querySelector('nav'),area=r.querySelector('section'),foot=r.querySelector('footer');
   if(top||nav.dataset.sound!==String(on)){
    nav.dataset.sound=String(on);
-   nav.innerHTML=`<button data-do="leave" aria-label="${this.ru?'Русский язык':'Английский'}">${icon('back')} <span>${this.ru?'Русский язык':'Английский'}</span></button><div class="topic">${esc(l.title)}<div class="track">${range(9).map(j=>`<i class="${j<i?'done':j===i?'now':''}"></i>`).join('')}</div></div><button data-do="sound" aria-label="${on?'Выключить звук':'Включить звук'}">${icon(on?'sound':'mute')}</button>`;
+   nav.innerHTML=`<button data-do="leave" aria-label="${this.book?'Чтение':this.ru?'Русский язык':'Английский'}">${icon('back')} <span>${this.book?'Чтение':this.ru?'Русский язык':'Английский'}</span></button><div class="topic">${esc(this.book&&exam?"Читаю самостоятельно":l.title)}<div class="track">${range(9).map(j=>`<i class="${j<i?'done':j===i?'now':''}"></i>`).join('')}</div></div><button data-do="sound" aria-label="${on?'Выключить звук':'Включить звук'}">${icon(on?'sound':'mute')}</button>`;
   }
   const buddy=(n)=>`<img alt="" draggable="false" src="${pictures[n]}">`;
   if(gate){
    area.className='gate';
-   area.innerHTML=`<div class="final">${buddy(2)}<h2>Мини-экзамен</h2><p>Два задания без подсказок. Ответь на оба верно, чтобы пройти урок.</p><button data-do="begin" class="cta">Начать ${icon('next')}</button></div>`;
+   area.innerHTML=`<div class="final">${buddy(2)}<h2>Мини-экзамен</h2><p>${this.book?'Прочитай новый текст самостоятельно. ':''}Два задания без подсказок. Ответь на оба верно, чтобы пройти урок.</p><button data-do="begin" class="cta">Начать ${icon('next')}</button></div>`;
    foot.innerHTML=''
   }else{
    const label=exam?'Мини-экзамен · '+(i-6)+' из 2':'Тренировка · '+(i+1)+' из 7';
    const muted=t.heard&&!on;
    const action=lock?i===6?'К мини-экзамену':i===8?'Итог':'Дальше':'Проверить';
    const help={pair:'Перетащи подписи или нажми на слово, затем на картинку.',order:'Нажимай на слова по порядку или перетащи их на места.',spell:'Нажимай на буквы или перетаскивай их в окошки.',fix:'Перетащи верную подпись или нажми на неё.',visit:l.intro,listen:muted?'Прочитай надпись и найди её перевод.':'Нажми «Слушать». Запись можно повторить.',memory:this.hiddenCards?'Найди карточку по слову.':'Рассмотри все картинки, затем нажми «Запомнил».'};
-   if(this.ru)Object.assign(help,{pair:'Перетащи ответы или нажми на ответ и на его пару.',listen:muted?'Прочитай фразу и выбери ответ.':'Можно повторить запись или открыть текст.',memory:this.hiddenCards?'Нажми на нужную карточку.':'Рассмотри карточки и спрячь их.'});const note=this.note||(this.tip?t.help:t.instruction||help[t.kind]|| (exam?'Выбери один ответ.':'Выбери ответ и нажми «Проверить».'));
-   const question=this.ru&&t.kind==='memory'&&this.hiddenCards?'Где нужная карточка?':muted&&!this.ru?'Какой рисунок подходит к надписи?':t.kind==='memory'&&this.hiddenCards?'Где эта картинка?':t.q;
+   if(this.ru)Object.assign(help,{pair:'Перетащи ответы или нажми на ответ и на его пару.',listen:muted?'Прочитай фразу и выбери ответ.':'Можно повторить запись или открыть текст.',memory:this.hiddenCards?'Нажми на нужную карточку.':'Рассмотри карточки и спрячь их.'});if(this.book)Object.assign(help,{memory:this.hiddenCards?'Найди нужный кадр.':'Запомни карточки и нажми «Спрятать».'});const note=this.note||(this.tip?t.help:t.instruction||help[t.kind]|| (exam?'Выбери один ответ.':'Выбери ответ и нажми «Проверить».'));
+   const question=(this.ru||this.book)&&t.kind==='memory'&&this.hiddenCards?'Где нужная карточка?':muted&&!this.ru?'Какой рисунок подходит к надписи?':t.kind==='memory'&&this.hiddenCards?'Где эта картинка?':t.q;
    area.className=this.ru&&t.kind==='listen'?'hearing':t.kind;
-   area.innerHTML=`<div class="prompt">${buddy(lock&&!bad?1:0)}<div><span>${label}</span><h2>${esc(question)}</h2></div>${!exam&&on&&t.guide?`<button data-do="guide" aria-label="Повторить инструкцию">${icon('sound',20)}</button>`:''}</div><div class="play">${this.body()}</div>`;
+   area.innerHTML=`<div class="prompt">${buddy(lock&&!bad?1:0)}<div><span>${label}</span><h2>${esc(question)}</h2></div>${!exam&&on&&t.guide?`<button data-do="guide" aria-label="${this.book&&t.kind==='role'?'Послушать реплику совёнка':'Повторить инструкцию'}">${icon('sound',20)}</button>`:''}</div><div class="play">${this.book?(window.UhReading.body(this,buddy,on)??this.body()):this.body()}</div>`;
    foot.innerHTML=`<div class="feedback ${bad?'oops':lock?'good':this.tip?'hint':''}">${buddy(3)}<span role="status">${esc(note)}</span></div><div class="actions">${!lock&&!exam?`<button data-do="tip" aria-label="Подсказка" aria-pressed="${this.tip}">${icon('hint')}</button><button data-do="reset" aria-label="Начать задание заново">${icon('reset')}</button>`:''}${t.kind==='visit'&&!lock?`<b>${this.opened.length} из 3</b>`:`<button class="cta" data-do="${lock?'next':'check'}" ${!lock&&!this.ready()?'disabled':''}>${action} ${icon(lock?'next':'check')}</button>`}</div>`;
   }
-  if(top)window.scrollTo(0,0);
+  if(t?.branches)foot.querySelector('[data-do=check]')?.remove();if(top)window.scrollTo(0,0);
   if(focused&&!top){
    const sel='[data-do="'+focused.do+'"]'+(focused.i===undefined?'':'[data-i="'+focused.i+'"]');
    (r.querySelector(sel+':enabled')||r.querySelector('[data-do=next]'))?.focus({preventScroll:true})

@@ -1,5 +1,16 @@
 'use strict';
 const courses=JSON.parse(document.getElementById('course-data').textContent), app=document.getElementById('app');
+if(window.UhReading){
+ const reading=courses.find(c=>c.id==='reading');
+ if(reading){
+  const goals=['Отгадай загадку и найди в тексте подсказку.', 'Выясни, как стишок помогает двигаться или играть.', 'Найди в рассказе две приметы времени года.', 'Расскажи, кому помог герой и как он это сделал.', 'Заметь, какие слова создают настроение.', 'Собери события по порядку, от начала до развязки.', 'Отличи то, что герой видел, от его догадки.', 'Разберись, что произошло и почему.', 'Найди неожиданную деталь, которая вызывает улыбку.', 'Найди в тексте ответы на вопросы о героях и событиях.', 'Перескажи историю по трём кадрам.', 'Объясни поступок героя и подбери заголовок.'];
+  reading.lessons.forEach((l,i)=>{
+   l.title=window.UhReading.titleAt(i)||l.title;
+   l.goal=goals[i%goals.length];
+  });
+  document.getElementById('course-data').textContent=JSON.stringify(courses);
+ }
+}
 const completed=new Map();
 // Hidden from the catalogue only; existing lessons, completion keys and direct links stay intact.
 const catalogueHiddenCourses=new Set(['logic']);
@@ -18,7 +29,7 @@ function home(mode){changeCatalogueRoute(null,typeof mode==='string'?mode:'push'
  }
  if(catalogueHiddenCourses.has(c.id))continue;
  if(c.id==='code'){g.append(workshopEntrance('maker','Сделай свою игру','6 шагов · игра меняется на глазах','game-maker/index.html'));continue}
- g.append(card(c.title,c.id==='be'?c.lessons.length+' уроков · звёзды за прохождение':c.id==='ru'?'42 урока · тренажёр':c.id==='en'?c.lessons.length+' уроков · тренажёр':(workshopIds.has(c.id)?c.lessons.length+(c.lessons.length===24?' урока':' уроков'):c.lessons.length+' уроков'),()=>list(c),'courseCard'))}
+ g.append(card(c.title,c.id==='be'?c.lessons.length+' уроков · звёзды за прохождение':c.id==='reading'?'36 историй · чтение по ролям':c.id==='ru'?'42 урока · тренажёр':c.id==='en'?c.lessons.length+' уроков · тренажёр':(workshopIds.has(c.id)?c.lessons.length+(c.lessons.length===24?' урока':' уроков'):c.lessons.length+' уроков'),()=>list(c),'courseCard'))}
  g.append(workshopEntrance('geography','География с Ух','63 урока · 195 стран, флаги и карты','geography/index.html'));app.append(g)}
 function workshopEntrance(id,title,note,href){const a=el('a','','courseCard workshop-entrance');a.href=href;a.target='_top';a.dataset.workshop=id;a.append(el('strong',title),el('span',note,'cardNote'));return a}
 function list(c,mode){
@@ -106,7 +117,7 @@ function start(c,l,onlyExam=false){
    });
    return;
  }
- if((c.id==='en'||c.id==='ru'&&window.UhRu)&&customElements.get('uh-sky')){
+ if((c.id==='en'||c.id==='ru'&&window.UhRu||c.id==='reading'&&window.UhReading)&&customElements.get('uh-sky')){
   clear();
   const sky=document.createElement('uh-sky');
   app.append(sky);
@@ -273,9 +284,9 @@ function end(){
  if(pass){completed.set(l.id,{correctFirst,count});window.topouhCourseRecord?.(l.id,correctFirst,count);}
  const {paper}=studioLayout(c,l,pass?'Получилось! Можно начать следующий урок или повторить эту тему.':'Теперь ты знаешь, что было трудным. Потренируйся и попробуй ещё раз.',pass);
  const other=c.id==='en'?(c.lessons.slice(c.lessons.indexOf(l)+1).find(t=>!window.topouhCourseHasPassed?.(t.id)&&window.topouhCourseCanStart?.(c.id,t.id))||c.lessons.find(t=>!window.topouhCourseHasPassed?.(t.id)&&window.topouhCourseCanStart?.(c.id,t.id))):c.lessons[c.lessons.indexOf(l)+1];
- if((c.id==='en'||c.id==='math'||c.id==='ru'&&window.UhRu)&&pass&&customElements.get('uh-sky-award')){
+ if((c.id==='en'||c.id==='math'||c.id==='ru'&&window.UhRu||c.id==='reading'&&window.UhReading)&&pass&&customElements.get('uh-sky-award')){
   const result=document.createElement('uh-sky-award');
-  paper.parentNode.replaceWith(result);result.start(l,c.lessons.indexOf(l),c.id==='math'?customElements.get('uh-reef')?.awardSea?.():c.id==='ru'?window.UhRu.scene:null);
+  paper.parentNode.replaceWith(result);result.start(l,c.lessons.indexOf(l),c.id==='math'?customElements.get('uh-reef')?.awardSea?.():c.id==='ru'?window.UhRu.scene:c.id==='reading'?window.UhReading.scene:null);
   const actions=studioActions(result.parentNode);
   actions.style.cssText='display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:18px auto';
   if(other)actions.append(bn('Следующая тема','ls-primary',()=>start(c,other)));
@@ -290,7 +301,7 @@ function end(){
  if(l.practical)paper.append(el('p','Попробуй на бумаге: '+l.practical,'ls-mission'));
  const actions=studioActions(paper);
  if(pass&&other)actions.append(bn(c.id==='lab'?'Дальше: '+other.title:'Следующая тема','ls-primary',()=>start(c,other)));
- if(!pass)actions.append(bn('Повторить мини-экзамен','ls-primary',(c.id==='en'||c.id==='ru'&&window.UhRu)&&customElements.get('uh-sky')?()=>start(c,l,true):c.id==='math'&&customElements.get('uh-reef')?()=>{
+ if(!pass)actions.append(bn('Повторить мини-экзамен','ls-primary',(c.id==='en'||c.id==='ru'&&window.UhRu||c.id==='reading'&&window.UhReading)&&customElements.get('uh-sky')?()=>start(c,l,true):c.id==='math'&&customElements.get('uh-reef')?()=>{
    start(c,l);
    const reef=app.querySelector('uh-reef');
    if(reef){reef.stop();reef.i=5;reef.exam()}
@@ -420,7 +431,7 @@ function renderMath(c,moduleId){
  }
  root.append(nav);
  const mast=el('div','','math-heading');root.append(mast);heading(mast,group?group.title:name);
- mast.append(el('p',workshop?(group?name+' · Вне школы':'Вне школы · мастерская'):(group?name+(bel?' · 2 клас':' · 2 класс'):(bel?'2 клас · твой вучэбны маршрут':c.id==='en'?'2 класс · тренажёр: слова, фразы и игры':'2 класс · твой учебный маршрут'))));
+ mast.append(el('p',workshop?(group?name+' · Вне школы':'Вне школы · мастерская'):(group?name+(bel?' · 2 клас':' · 2 класс'):(bel?'2 клас · твой вучэбны маршрут':c.id==='reading'?'2 класс · читаем по ролям, ищем улики и выбираем продолжение':c.id==='en'?'2 класс · тренажёр: слова, фразы и игры':'2 класс · твой учебный маршрут'))));
  function feature(lesson,kicker,label){
   const panel=el('section','','math-feature'+(sceneSource(c.id)?' math-feature-with-scene':'')),copy=el('div','','math-feature-copy');
   const goal=lesson?.goal;
@@ -479,7 +490,7 @@ function renderMath(c,moduleId){
   const info=el('div','','math-detail-info');
   const activities=el('div','','math-detail-pills');
   const n=Math.max(0,picked.steps.length-2);
-  activities.append(el('span',bel?'4 трэніровачныя заданні':(c.id==='en'||c.id==='ru')?'7 шагов тренировки':n+' тренировочных задания'),el('span',tr('Мини-экзамен · 2 задания')));
+  activities.append(el('span',bel?'4 трэніровачныя заданні':(c.id==='en'||c.id==='ru'||c.id==='reading')?'7 шагов тренировки':n+' тренировочных задания'),el('span',tr('Мини-экзамен · 2 задания')));
   info.append(el('h3',tr('Что внутри')),activities);
   const main=feature(picked,(bel?'Тэма ':'Тема ')+j+(bel?' з ':' из ')+group.lessons.length,available?(passed.has(picked.id)?'Повторить урок':'Начать урок'):'');
 
