@@ -376,6 +376,10 @@ function renderMath(c,moduleId){
  const nav=el('nav','','math-nav');nav.setAttribute('aria-label',bel?'Навігацыя па прадмеце':'Навигация по предмету');
  nav.append(bn(tr('Все предметы'),'math-back routeB',home));
  if(group)nav.append(bn(name,'math-back routeB',()=>openGroup('')));
+ if(c.id==='math'&&(!group||group.id==='base')){
+  const sea=el('a','Состав числа до 10 · Морская тренировка','math-back');
+  sea.href='math-sea.html';sea.target='_top';sea.style.textDecoration='none';nav.append(sea);
+ }
  root.append(nav);
  const mast=el('div','','math-heading');root.append(mast);heading(mast,group?group.title:name);
  mast.append(el('p',workshop?(group?name+' · Вне школы':'Вне школы · мастерская'):(group?name+(bel?' · 2 клас':' · 2 класс'):(bel?'2 клас · твой вучэбны маршрут':c.id==='en'?'2 класс · тренажёр: слова, фразы и игры':'2 класс · твой учебный маршрут'))));
