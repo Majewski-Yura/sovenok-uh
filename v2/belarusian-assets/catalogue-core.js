@@ -96,6 +96,16 @@ function studioActions(paper,...buttons){const row=el('div','','ls-actions');row
 function start(c,l){
  if(!window.topouhCourseCanStart?.(c.id,l.id))return list(c);
  active=c;current=l;index=0;correctFirst=0;mistake=false;locked=false;
+ if(c.id==='math'&&/^math-(0[1-9]|[1-3]\d|4[0-2])$/.test(l.id)&&customElements.get('uh-reef')){
+   clear();
+   const reef=document.createElement('uh-reef');
+   app.append(reef);
+   reef.start(l,()=>list(c,'none'),score=>{
+     if(!reef.isConnected||current!==l)return;
+     correctFirst=score;index=current.steps.length;end();
+   });
+   return;
+ }
  const {paper}=studioLayout(c,l,l.intro);
  paper.append(el('span','✦ '+(window.topouhCourseHasPassed?.(l.id)?'Уже пройдена':'Новая тема'),'ls-typepill'));
  heading(paper,l.title);
@@ -260,7 +270,11 @@ function end(){
  if(l.practical)paper.append(el('p','Попробуй на бумаге: '+l.practical,'ls-mission'));
  const actions=studioActions(paper);
  if(pass&&other)actions.append(bn(c.id==='lab'?'Дальше: '+other.title:'Следующая тема','ls-primary',()=>start(c,other)));
- if(!pass)actions.append(bn('Повторить мини-экзамен','ls-primary',examIntro));
+ if(!pass)actions.append(bn('Повторить мини-экзамен','ls-primary',c.id==='math'&&customElements.get('uh-reef')?()=>{
+   start(c,l);
+   const reef=app.querySelector('uh-reef');
+   if(reef){reef.stop();reef.i=5;reef.exam()}
+ }:examIntro));
  actions.append(bn('Попробовать ещё раз','ls-ghost',()=>start(c,l)),bn('К списку уроков','ls-ghost',()=>workshopIds.has(c.id)||c.id==='en'?showWorkshopModule(c,l):list(c)));
 }
 app.addEventListener('click',e=>{
