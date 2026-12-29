@@ -273,6 +273,16 @@ function end(){
  if(pass){completed.set(l.id,{correctFirst,count});window.topouhCourseRecord?.(l.id,correctFirst,count);}
  const {paper}=studioLayout(c,l,pass?'Получилось! Можно начать следующий урок или повторить эту тему.':'Теперь ты знаешь, что было трудным. Потренируйся и попробуй ещё раз.',pass);
  const other=c.id==='en'?(c.lessons.slice(c.lessons.indexOf(l)+1).find(t=>!window.topouhCourseHasPassed?.(t.id)&&window.topouhCourseCanStart?.(c.id,t.id))||c.lessons.find(t=>!window.topouhCourseHasPassed?.(t.id)&&window.topouhCourseCanStart?.(c.id,t.id))):c.lessons[c.lessons.indexOf(l)+1];
+ if((c.id==='en'||c.id==='math')&&pass&&customElements.get('uh-sky-award')){
+  const result=document.createElement('uh-sky-award');
+  paper.parentNode.replaceWith(result);result.start(l,c.lessons.indexOf(l),c.id==='math'?customElements.get('uh-reef')?.awardSea?.():null);
+  const actions=studioActions(result.parentNode);
+  actions.style.cssText='display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:18px auto';
+  if(other)actions.append(bn('Следующая тема','ls-primary',()=>start(c,other)));
+  else result.after(el('p','Все темы пройдены!','ls-result-note'));
+  actions.append(bn('Попробовать ещё раз','ls-ghost',()=>start(c,l)),bn('К списку уроков','ls-ghost',()=>c.id==='math'?list(c):showWorkshopModule(c,l)));
+  return;
+ }
  paper.append(el('span',pass?'✦ Проверка пройдена':'Мини-экзамен','ls-typepill'));
  heading(paper,pass?'Тема пройдена!':'Ещё немного практики');
  paper.append(el('p',correctFirst+' из '+count+' верно','ls-result-award result-pill'),

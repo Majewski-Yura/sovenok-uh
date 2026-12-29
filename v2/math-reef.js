@@ -104,7 +104,7 @@ let rounds={};
 class Reef extends HTMLElement {
  constructor(){super();this.root=this.attachShadow({mode:'open'})}
  disconnectedCallback(){this.stop();this.life?.abort();window.TopouhAudio?.duck(false)}
- stop(){for(let a of [this.narration,this.bed,this.fx])a?.pause();this.pending=null}
+ stop(){this.pauseAdvance();for(let a of [this.narration,this.bed,this.fx])a?.pause();this.pending=null}
  play(key,effect=false){
   if(!this.isConnected||window.frameElement?.hidden||document.hidden||!prefs().effects)return;
   if(!voice()){if(!effect)this.pending=key;return}
@@ -193,7 +193,33 @@ class Reef extends HTMLElement {
   })
  }
  soundLabel(){const b=this.root.querySelector('[data-do=sound]');const say=this.root.querySelector('[data-do=say]');if(say)say.disabled=!prefs().effects;if(b)b.innerHTML=icon(prefs().effects?'sound':'mute')+(prefs().effects?'Звук':'Без звука')}
+ pauseAdvance(){
+  clearTimeout(this.timer);this.timer=null;
+  this.root.querySelector('[data-do=stay]')?.remove();
+  this.root.querySelector('.joy-tag')?.remove();this.root.querySelector('.sky-party')?.remove()
+ }
+ reward(){
+  const j=this.i,node=this.root.querySelector('.sea'),key=window.UhJoy?.praiseAt(this.n+j);
+  if(key)window.UhJoy.celebrateAt(node,window.UhJoy.cheers[key]);
+  const stay=document.createElement('button');stay.dataset.do='stay';stay.title='Остановить автопереход';stay.setAttribute('aria-label',stay.title);stay.textContent='Ⅱ';
+  this.root.querySelector('[data-do=next]').before(stay);
+  const next=()=>{if(this.isConnected&&!document.hidden&&!window.frameElement?.hidden&&this.lock&&!this.bad&&this.i===j)this.act('next')};
+  const start=performance.now();
+  this.timer=setTimeout(next,1850);
+  if(!prefs().effects||document.hidden||window.frameElement?.hidden)return;
+  if(!key){this.play('bravo');return}
+  const clip=this.narration=new Audio(window.UhJoy.cheerBank[key]);clip.volume=.94;
+  const done=()=>{
+   if(!this.timer||this.narration!==clip)return;
+   clearTimeout(this.timer);this.timer=setTimeout(next,Math.max(350,1850-(performance.now()-start)))
+  };
+  clearTimeout(this.timer);this.timer=setTimeout(next,3600);
+  clip.onended=clip.onerror=done;clip.play().catch(done)
+ }
  act(k,j,d){
+  if(['stay','next','leave','sound','say'].includes(k))this.pauseAdvance();
+  if(k==='stay')return;
+
   const {t,picks:p,value:v}=this;
   if(k==='leave')return this.leave();
   if(k==='sound'){
@@ -248,10 +274,10 @@ class Reef extends HTMLElement {
   this.lock=ok||i>=5;
   this.tip=false;this.bad=!ok;
   if(ok&&i>=5)this.score++;
-  this.note=ok?t.why:t.kind==='quiz'?(i>=5?'Верный ответ — '+t.choices[t.answer]+'. '+t.why:t.feedback[this.value]):t.hint;
-  this.pending=null;this.narration?.pause();this.play(ok?(i===6&&this.score===2?'win':'star'):'bubble',true);
-  if(i===0||i===2||i===4)this.play(ok?['praise','bravo','good'][i/2]:'again');
-  this.draw()
+  this.note=ok?(window.UhJoy?.cheers[window.UhJoy.praiseAt(this.n+i)]||'Верно!')+' '+t.why:t.kind==='quiz'?(i>=5?'Верный ответ — '+t.choices[t.answer]+'. '+t.why:t.feedback[this.value]):t.hint;
+  this.pending=null;this.narration?.pause();this.play(ok?'star':'bubble',true);
+  if(!ok&&i<5)this.play('again');
+  this.draw();if(ok)this.reward()
  }
 
  board(){
@@ -310,5 +336,6 @@ class Reef extends HTMLElement {
   if(next)window.scrollTo(0,0)
  }
 }
+Reef.awardSea=()=>'<svg viewBox="0 0 1100 420" width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true">'+sea()+'</svg>';
 customElements.define('uh-reef',Reef);
 })();
