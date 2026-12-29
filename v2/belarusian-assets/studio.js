@@ -8,10 +8,55 @@ const check=(s,x)=>{
 };
 const allowed=(lessons,earned,i)=>i===0||earned.has(lessons[i-1].id);
 const key=/^be-(0[1-9]|[1-3]\d|4[0-2])$/;
+const extras=[["leaf","На дрэве зялёны, увосень жоўты.","л/і/ст","ы","Дзе «і» стаіць у канцы слова?","санкі/сініца/пірог","іголка/ліст/санкі","пачатак/сярэдзіна/канец"],["guitar","На ёй іграюць, перабіраючы струны.","гі/та/ра","га","У якім слове знік апостраф?","сямя/гара/чай","ча_ка/сям_я/_тара","й/’/гі"],["door","Яны адчыняюцца, калі ўваходзіш у пакой.","дз/ве/ры","дж","Знайдзі слова з дж.","джмель/дзень/цукар","во_к/_ед/_ала","ў/дз/дж"],["paper","Дзяўчынку завуць Аня. Падпішы яе ліст.","А/н/я","а","Якое імя трэба выправіць?","міша/Лена/Вера","а/б/в","арбуз/бусел/вожык"],["tree","Пачні са слова «Мы». Куды ідзём?","Мы/ідзём/у/лес.","ў","Дзе пасля галоснай стаіць «ў»?","пайшлі ў парк/ідзём у парк/У парку","Мы _ лесе./Ён _ лесе./_ лесе ціха.","ў/у/У"],["flower","Белыя пялёсткі і жоўтая сярэдзінка. Складзі назву кветкі.","ра/мо/нак","ру","Знайдзі слова з трыма складамі.","рамонак/ружа/мак","мак/ружа/рамонак","1/2/3"],["spring-buds","Пасля зімы прыходзіць…","в/я/сна́","е","Знайдзі памылку ў подпісе.","весна́/вада́/зіма́","в_сна́/н_га́/во́д_","я/а/ы"],["sun","Ён пачынаецца раніцай, а заканчваецца ўвечары.","дз/е/нь","д","Дзе першы гук мяккі?","лес/лук/лыжы","_юба/_ень/_ак","дз/ц/р"],["bug","Маленькі, з шасцю лапкамі, гудзе над травой.","ж/у/к","ш","Дзе першы гук звонкі?","дом/том/кот","[б]/[д]/[з]","[п]/[т]/[с]"],["seed","З яго пачынае расці расліна.","на/се/нн/е","н","Дзе патрэбны мяккі знак?","пен_/сям_я/надвор_е","жы_ё/збо_а/насе_е","цц/жж/нн"],["cat","Кот схаваўся. Пачні з назвы жывёлы і скажы, дзе ён.","Кот/пад/сталом.","да","Якое слова адказвае на пытанне «хто?»","бусел/гняздо/дрэва","бусел/стол/пад сталом","Хто?/Што?/Дзе?"],["boat","Пачні з колеру. Што робіць човен на вадзе?","Белы/човен/плыве.","плывуць.","Знайдзі дзеянне ў сказе «Сіні човен плыве».","плыве/сіні/човен","белы/човен/плыве","Які?/Што?/Што робіць?"],["speech","Топа шукае мяч. Пачні пытанне са слова «Дзе».","Дзе/мой/мяч/?",".","Які сказ трэба чытаць як пытанне?","Дзе мяч?/Вось мяч./Ура!","Дзе кот/Кот спіць/Ура, мы выйгралі","?/. /!"],["seed","Расстаў падзеі ад зярнятка да кветкі.","Пасеялі зярнятка./З’явіўся парастак./Расцвіла кветка.","Пайшлі на каток.","Які сказ не пра сад?","Мы плылі па моры./У садзе яблыні./Мы збіралі яблыкі.","Зярнятка/Парастак/Кветка","Пачатак/Сярэдзіна/Канец"],["scarf","Яго завязваюць на шыі, калі холадна.","ша/лі/к","лы","Якое слова без літары і?","шапка/шалік/рукавіцы","_ней/кн_га/санк_","і спачатку/і ўнутры/і ў канцы"],["house","Уваход у шматпавярховы дом — гэта…","пад/’/езд","ь","У якім слове знак стаіць не на месцы?","пад’е’зд/сям’я/з’ява","_ра/_тара/_ай","га/гі/ч"],["tree","У парку на ёй можна сядзець.","ла/ў/ка","у","Якое слова пачынаецца з дз?","дзень/джэм/цень","_ень/_эм/_укар","дз/дж/ц"],["book","Расстаў назвы па алфавіце. Пачні з а.","аловак/бусел/воблака","—","На якім канверце імя напісалі з малой літары?","алесь/Пятро/Ганна","А/М/Я","Алесь/Маша/Ян"],["house","Пачні з імя. Ух засталася дома.","Ух/у/хаце.","ў","Дзе трэба выправіць прыназоўнік?","Топа у садзе./Ух у садзе./Мы ў садзе.","стол/вада/вясёлка","1 галосная/2 галосныя/3 галосныя"],["sun","У небе свеціць. Складзі назву з дзвюх частак.","сон/ца","са","У якім слове толькі адзін склад?","дзень/сонца/воблака","лес/сасна/асіна","1 склад/2 склады/3 склады"],["house","Адзін дом, а калі іх шмат?","д/а/мы́","о","Знайдзі слова з памылкай.","столы́/дамы́/масты́","до́м/дамы́/мядо́к","д_м/д_мы́/м_до́к"],["tree","Тут расце шмат дрэў. Пачні з мяккага гука.","л/е/с","о","Дзе першы гук цвёрды?","нос/нітка/неба","_ень/_юба/_юдзі","ц/дз/л"],["hat","Грэе галаву зімой.","ша/п/ка","б","У якім слове першы гук глухі?","парта/дошка/бусел","[ж]/[г]/[в]","[ш]/[х]/[ф]"],["flower","Вясёлае свята, калі двое бяруць шлюб.","вя/се/лл/е","л","Дзе падвоеная літара прапушчана?","вяселе/жыццё/збожжа","кало_е/вясе_е/суме_е","сс/лл/нн"],["window","Пачні з назвы птушкі. Яна побач з акном.","Сава/каля/акна.","пад","Дзе прыназоўнік зліпся са словам?","каляакна/за акном/пад акном","Воўк/Акно/Каля акна","Хто?/Што?/Дзе?"],["flower","Пачні з колеру. Мак раскрыў пялёсткі.","Чырвоны/мак/цвіце.","цвітуць.","У сказе «Цёплы вецер дзьме» знайдзі прымету.","цёплы/вецер/дзьме","спрытная/вавёрка/скача","Якая?/Хто?/Што робіць?"],["book","Складзі паведамленне. Пачні з імя героя.","Топа/чытае/кнігу/.","?","Дзе прапусцілі вялікую літару?","сонца свеціць./Снег ідзе./Вецер дзьме.","Хто там/Ідзе дождж/Ура, канікулы","?/./!"],["cloud","Расстаў падзеі па часе. Як узнікла лужына?","Набегла хмара./Прайшоў дождж./На сцежцы засталася лужына.","Узышоў месяц.","Хмара прынесла дождж. Потым засталіся лужыны. Які загаловак падыдзе?","Пасля дажджу/У бібліятэцы/Зімовы лес","Хмара/Дождж/Лужына","Спачатку/Потым/У канцы"],["book","З яе чытаюць казкі. Пачні з к.","к/ні/га","ны","Дзе літара і сустракаецца двойчы?","фінік/кіт/шапка","іней/кіт/званкі","і спачатку/і ўнутры/і ў канцы"],["paper","На дошцы вісіць паведамленне для ўсіх. Адным словам…","аб/’/ява","ь","Дзе прапушчаны апостраф?","абява/гітара/чарніла","_ра/_пс/_эрвень","га/гі/ч"],["music","Гэта музыка. Збяры слова, якое пачынаецца з дж.","дж/а/з","дз","Дзе літара ў напісана правільна?","воўк/вуок/воук","_юба/_аз/_эгла","дз/дж/ц"],["paper","Падпішы паштоўку імем Мікола.","Мі/ко/ла","мі","Якое імя трэба выправіць?","алена/Ян/Вера","Г/Д/Е","гарох/дом/елка"],["flower","Наста любуецца кветкамі. Пачні з яе імя.","Наста/ў/садзе.","у","Дзе ў пачатку сказа памылка?","Ў садзе ружы./У садзе ружы./Там ружы.","мак/ружа/лілея","1 галосная/2 галосныя/3 галосныя"],["moon","Пасля ночы настае… Збяры слова з трох складоў.","ра/ні/ца","ны","Дзе слова падзелена на склады?","ва-да/в-ада/вад-а","ноч/вечар/раніца","1 склад/2 склады/3 склады"],["snow","Калі вада замярзае, з’яўляецца лёд. Маленькі кавалачак лёду — гэта…","л/я/до́к","е","Дзе памылка?","сосна́/сястра́/сасна́","во́з/вазы́/сястра́","в_з/в_зы́/с_стра́"],["chick","Чым птушка хапае зярняткі? Збяры назву з дз.","дз/ю/ба","ц","У якім слове першы гук мяккі?","нітка/нара/нос","_ірка/_ішыня/_ецер","дз/ц/в"],["water","Якім стаў кубак пасля мыцця?","ч/ы/сты","і","Выберы слова з памылкай.","чісты/чысты/шыны","[з]/[б]/[д]","[с]/[п]/[т]"],["tree","Усе галіны дрэва разам — гэта…","га/лл/ё","л","Якое слова напісана без памылкі?","галлё/галё/галльё","сме_е/збо_а/га_ё","цц/жж/лл"],["cat","Кот схаваўся за дрэвам. Пачні з назвы жывёлы.","Кот/за/дрэвам.","каля","Знайдзі памылку ў запісцы.","задрэвам/за дрэвам/пад дрэвам","Заяц/Мяч/За дрэвам","Хто?/Што?/Дзе?"],["cat","Пачні з прыметы. Кот хоча спаць.","Сонны/кот/пазяхае.","пазяхаюць.","Якое слова апісвае аловак у сказе «Сіні аловак ляжыць»?","сіні/аловак/ляжыць","высокая/елка/расце","Якая?/Што?/Што робіць?"],["paper","Спытай пра сшытак. Пачні са слова «Чый».","Чый/гэта/сшытак/?",".","Які сказ перадае радасць?","Ура, вясна!/Калі вясна?/Прыйшла вясна.","Хто піша/Топа піша/Як прыгожа","?/./!"],["pencil","Як з’явіўся малюнак? Збяры аповед.","Спачатку ўзялі паперу./Потым намалявалі лес./Нарэшце павесілі малюнак.","Пачалася зіма.","Які сказ не пра маляванне?","Бусел знайшоў жабу./Топа ўзяў аловак./Ух адкрыла альбом.","Узялі паперу/Намалявалі лес/Павесілі малюнак","Спачатку/Потым/Нарэшце"]];
+function mix(a){
+ const b=a.slice();for(let j=b.length-1;j>0;j--){const i=Math.floor(Math.random()*(j+1));[b[i],b[j]]=[b[j],b[i]]}return b
+}
+function prepare(data){
+ const lessons=JSON.parse(JSON.stringify(data).replaceAll('вікно','акно').replaceAll('цапля','цукар').replaceAll('вы́мавіць','вымавіць').replaceAll('радуга','вясёлка').replaceAll('волле','галлё').replaceAll('сё́','сё').replaceAll('Сё́','Сё'));
+ for(const [j,l] of lessons.entries()){
+  const num=j+1,steps=l.steps;
+  if(num===1){Object.assign(steps[1].options[3],{text:'нітка',icon:'needle'});delete steps[1].options[3].icon;steps[2].prompt='На канверце сцёрлася літара. Аднаві слова «л_ст» з трох картак.'}
+  if(num===2)steps[2].prompt='Вярні першую літару ў назвы напою, гары і фрукта.';
+  if(num===5)steps[2].prompt='Мы вырашылі пайсці ў лес. Складзі сказ са слоў «Мы пайшлі…».';
+  if(num===6){steps[2].options[4].text='ша';steps[1].success='Параўнай націск у словах гру́ша, вада́ і акно́.'}
+  if(num===7){steps[2].prompt='Сёстры — с_стра́. Збяры другое слова з трох картак.';steps[0].groups[0].text='Без пропуску'}
+  if(num===17){steps[2].options[0].text='к';steps[2].success='У слове «крот» першая літара к, другая — р.'}
+  if(num===19||num===33){steps[0].prompt='Якая з гэтых літар абазначае галосны гук?';steps[0].hint='Гласный звук можно протянуть голосом без преграды.'}
+  if(num===27){l.exam[1].prompt='Як запісаць пытанне «калі пачнецца дождж…»?';l.exam[1].options[1].text='калі пачнецца дождж?'}
+  if(num===28)steps[1].prompt='Што адбылося першым? Топа знайшоў канверт, паглядзеў на адрас і аддаў канверт Ух.';
+  if(num===30){const x=l.exam[0];x.prompt='Як падпісаць малюнак з пёрамі?';x.options.forEach((o,i)=>o.text=['пер’е','перье','пер’е’'][i]);x.success='Пішам «пер’е» з апострафам.'}
+  if(num===17||num===31){steps[0].prompt='Якая літара мае дужку над сабой у слове «'+(num===17?'лаўка':'каўш')+'»?';steps[3].prompt='Якімі літарамі запісаны першы гук у слове «'+(num===17?'дзірка':'дзюба')+'»?'}
+  for(const s of [...steps,...l.exam]){
+   s.prompt=s.prompt.split(' Карткі:')[0].replace(/Якое слова ў наборы «.*?» мае літару і[?]/,'У якім слове ёсць літара «і»?').replace(' устаў літару',' ўстаў літару');
+   if(s.type==='pick'&&/Якія дзве літары/.test(s.prompt))s.prompt=s.prompt.replace('Якія дзве літары','Якія дзве аднолькавыя літары');
+  }
+  const [pic,prompt,chunks,extra,question,choices,left,right]=extras[j];
+  const split=s=>s.split('/').map(v=>v.trim()),cards=(a,k)=>a.map((text,i)=>({text,id:k+i}));
+  const pieces=split(chunks),whole=pieces.join(pieces.some(v=>v.endsWith('.')||v.includes(' ')||j===18||j===32)||pieces.includes('?')||pieces.includes('.')?' ':'').replace(/ ([?.])/g,'$1');
+  const build={type:'build',prompt,options:cards([...pieces,...(extra==='—'?[]:[extra])],'x'),answer:pieces.map((_,i)=>'x'+i),hint:'Начни с карточки «'+pieces[0]+'».',success:extra==='—'?'Парадак правільны!':'Атрымалася — '+whole,scene:'post',pic};
+  const spot={type:'pick',prompt:question,options:cards(split(choices),'x'),answer:'x0',hint:'Перечитай вопрос. Сравни «'+split(choices)[0]+'» и «'+split(choices)[2]+'».',success:'Адказ — '+split(choices)[0],scene:'detect'};
+  const match={type:'match',options:cards(split(left),'x'),groups:cards(split(right),'g'),answer:{x0:'g0',x1:'g1',x2:'g2'},scene:'post',hint:'Первая подсказка — «'+split(left)[0]+'» и «'+split(right)[0]+'».',success:'Усе тры пары на месцы!',prompt:['Дзе ў слове літара «і»?','Устаў прапушчаныя літары і знакі.','Запоўні пропускі.','Злучы словы і першыя літары.','Падбяры літары да кожнага сказа.','Колькі складоў у кожным слове?','Вярні літары на месцы.','Дапоўні словы.','Злучы звонкія гукі з парнымі глухімі.','Якія літары зніклі?','Падбяры пытанне да кожнай карткі.','Злучы кожнае слова з пытаннем.','Як скончыць пытанне, паведамленне і вокліч?','Як развіваецца гісторыя?'][j%14]};
+  if(j===0||j===14||j===28)match.prompt='Вызнач месца літары «і» ў кожным слове.';
+  if(j===15||j===29)match.prompt='Дапоўні пачаткі слоў.';
+  if(j===1)match.prompt='Аднаві словы «чайка», «сям’я» і «гітара».';
+  if(j===2)match.prompt='Аднаві словы «воўк», «дзед» і «джала».';
+  if(j===7)match.prompt='Аднаві словы «дзюба», «цень» і «рак».';
+  if(j===18||j===32)match.prompt='Колькі галосных літар у кожным слове?';
+  if(j===12||j===26||j===40)match.prompt='Знайдзі пытанне, паведамленне і вокліч. Пастаў знакі.';
+  if(j===17)build.success='Алфавітны парадак — аловак, бусел, воблака.';
+  if(j===6)match.prompt='Якая літара патрэбная ў кожным слове?';
+  if(j===20||j===34)match.prompt='Злучы кожнае слова з яго запісам з пропускам.';
+  const [a,b,c,d]=steps;l.steps=[a,build,b,match,c,spot,d];
+  for(const [i,s] of l.steps.entries())s.id=l.id+'-'+(i+1);
+ }
+ return lessons;
+}
+
 function validate(data){if(!Array.isArray(data)||![14,42].includes(data.length))throw Error('lesson count');
  const modes=['pick','build','sort','match'];
  for(const [i,l] of data.entries()){
-  if(l.id!=='be-'+String(i+1).padStart(2,'0')||l.steps.length!==4||l.exam.length!==2)throw Error(l.id);
+  if(l.id!=='be-'+String(i+1).padStart(2,'0')||l.steps.length!==7||l.exam.length!==2)throw Error(l.id);
   for(const s of [...l.steps,...l.exam]){
    if(!modes.includes(s.type)||!s.prompt||!s.hint||!s.success||!s.id||s.options.length<2)throw Error(l.id+' / '+s.id);
    const ids=new Set(s.options.map(x=>x.id));if(ids.size!==s.options.length||s.options.some(x=>!x.text))throw Error(s.id+' options');
@@ -26,9 +71,9 @@ function validate(data){if(!Array.isArray(data)||![14,42].includes(data.length))
  }
  return data;
 }
-if(typeof module!=='undefined')module.exports={check,allowed,validate};
+if(typeof module!=='undefined')module.exports={check,allowed,validate,prepare};
 if(!root.document)return;
-const d=root.document, lessons=validate(root.BE_LESSONS), app=d.getElementById('studio'), wallet=d.getElementById('wallet');
+const d=root.document, lessons=validate(prepare(root.BE_LESSONS)), app=d.getElementById('studio'), wallet=d.getElementById('wallet');
 const embedded=root.parent!==root, origin=location.origin, earned=new Set();
 let ix=-1,n=0,view='home',mode='practice',selected=null,row=[],placed={},locked=false,correct=false,score=0,showHint=false,feedback='',busReady=false;
 let pending=null,rewardText='',celebrate=false,seen=0;
@@ -94,11 +139,12 @@ function anchor(h){try{history.replaceState(null,'',location.pathname+location.s
 function go(state,focusTitle=true){view=state;paint(focusTitle);if(focusTitle)root.scrollTo(0,0)}
 /* topouh-belarusian-dashboard-v1 */
 function showHome(){
+ quiet();root.TopouhAudio?.duck(false);
  if(embedded&&/^https?:$/.test(location.protocol)){send('catalogue');return}
  ix=-1;anchor('#');go('home');
 }
-function intro(i){if(!allowed(lessons,earned,i))return;ix=i;anchor('#'+lessons[ix].id);go('intro')}
-function start(which){mode=which;n=0;score=0;reset();go('task')}
+function intro(i){if(!allowed(lessons,earned,i))return;quiet();ix=i;anchor('#'+lessons[ix].id);go('intro');say('hello')}
+function start(which){quiet();turn++;mode=which;n=0;score=0;reset();readyStep()}
 function routeFromURL(){const id=location.hash.slice(1)||new URL(location.href).searchParams.get('lesson');if(key.test(id??'')){const j=lessons.findIndex(x=>x.id===id);if(j>=0&&allowed(lessons,earned,j)){intro(j);return}}paint(false)}
 function walletPaint(){wallet.hidden=!busReady}
 function overlay(){const g=e('span','spark');g.setAttribute('aria-hidden','true');return put(g,icon('star'),icon('star'),icon('star'))}
@@ -129,76 +175,169 @@ function layout(l,tag,scene,label,lang,storyRef){
 function introPanel(){
  const l=lessons[ix],paper=layout(l,l.intro,l.steps[0].scene??scenes[ix%5],ix===0?'І і':'✧');
  const h=heading('h1',l.title);
- put(paper,e('span','typepill',earned.has(l.id)?'✦ Ужо пройдзена':'✦ Новая тэма'),h,p(l.goal,'intro'),p(l.mission,'mission'),put(e('div','actions'),b('Да заданняў →',()=>start('practice'),'primary'),e('span','award-pill','4 заданні · праверка 2 з 2')),p(l.source,'source'));
+ put(paper,e('span','typepill',earned.has(l.id)?'✦ Ужо пройдзена':'✦ Новая тэма'),h,p(l.goal,'intro'),p(l.mission,'mission'),put(e('div','actions'),b('Да заданняў →',()=>start('practice'),'primary'),e('span','award-pill','7 заданняў · праверка 2 з 2')),p(l.source,'source'));
  return h;
 }
 const labels={pick:'Выбар',build:'Збяры',sort:'Пасартуй',match:'Злучы пары'};
 const texts={pick:'Выберы адзін варыянт.',build:'Націскай на карткі ў патрэбным парадку. Націсні картку ў радку, каб вярнуць яе.',sort:'Спачатку выберы картку, потым яе групу. Каб перакласці, выберы картку яшчэ раз.',match:'Выберы картку злева, потым пару справа. Пару можна змяніць.'};
 function rerender(k){paint(false);if(k){const target=[...app.querySelectorAll('button[data-key]')].find(x=>x.dataset.key===k&&!x.disabled);focus(target??app.querySelector('button.check:not(:disabled)'))}}
 function activeTile(t,fn,isOn,isDisabled,k){const token=b('',fn,'token',k);if(t.icon)token.append(icon(t.icon));token.append(e('span','',t.text));token.setAttribute('aria-pressed',String(isOn));token.disabled=isDisabled;return token}
-function taskPanel(){
- const l=lessons[ix],list=mode==='exam'?l.exam:l.steps, s=list[n];
- const sideText=mode==='exam'?(locked&&!correct?s.hint:'У праверцы два новыя заданні. Адкажы без падказкі.'):showHint?s.hint:l.mission;
- const hintVisible=mode==='exam'?locked&&!correct:showHint;
- const storyRef=root.TopouhTaskStory?.find(l.id,(mode==='exam'?l.steps.length:0)+n);
- const paper=layout(l,sideText,s.scene??scenes[ix%5],ix===0?'І і':'✧',hintVisible?'ru':'',storyRef);
- const h=heading('h2',s.prompt);
- const meter=e('div','meter'+(mode==='exam'?' exam-meter':''));meter.setAttribute('role','img');meter.setAttribute('aria-label','Крок '+(n+1)+' з '+list.length);
- for(let j=0;j<list.length;j++)meter.append(e('i',j<n?'passed':j===n?'current':''));
- put(paper,e('span','label',l.title),e('p','title-small',(mode==='exam'?'Праверка':'Заданне')+' '+(n+1)+' / '+list.length),meter,e('span','typepill',labels[s.type]),h,p(texts[s.type],'caption'));
- if(storyRef)paper.append(root.TopouhTaskStory.figure(storyRef,true));
- const collection=e('div','board'+(s.options.length>5?' tight':''));
- if(s.type==='build'){
-  const dest=e('div','arrangement');dest.setAttribute('aria-label','Твой парадак');
-  if(!row.length)dest.append(p('Тут з’явіцца тваё слова або сказ.','empty-note'));
-  for(const id of row){const x=s.options.find(y=>y.id===id);dest.append(activeTile(x,()=>{row=row.filter(j=>j!==id);rerender('opt-'+id)},false,locked,'placed-'+id))}
-  paper.append(dest);
- }
- for(const t of s.options){
-  const arranged=s.type==='build'&&row.includes(t.id);
-  const preview=(s.type==='sort'||s.type==='match')&&own(placed,t.id)?' · '+s.groups.find(g=>g.id===placed[t.id]).text:'';
-  const opt=activeTile({...t,text:t.text+preview},()=>{
-   if(s.type==='build'){row.push(t.id);feedback='';rerender('placed-'+t.id)}
-   else {selected=t.id;feedback='';rerender('opt-'+t.id)}
-  },selected===t.id,locked||arranged,'opt-'+t.id);
-  collection.append(opt);
- }
- paper.append(collection);
- if(s.type==='sort'||s.type==='match'){
-  const bins=e('div','bins');
-  for(const g of s.groups){
-   const group=b('',()=>{if(!selected)return;
-    if(s.type==='match')for(const a of Object.keys(placed))if(placed[a]===g.id)delete placed[a];
-    placed[selected]=g.id;const i=s.options.find(x=>!own(placed,x.id))?.id;const old=selected;selected=null;feedback='';rerender('opt-'+(i??old));
-   },'bin','group-'+g.id);
-   group.disabled=locked||!selected;
-   const tags=e('span','bin-tags');
-   for(const t of s.options)if(placed[t.id]===g.id)tags.append(e('span','placed',t.text));
-   put(group,e('strong','',g.text),tags);bins.append(group);
-  }
-  paper.append(bins);
- }
- const now=s.type==='pick'?selected:s.type==='build'?row:placed;
- const filled=s.type==='pick'?!!selected:s.type==='build'?row.length>=s.answer.length:Object.keys(placed).length===s.options.length;
- const answer=e('div','feedback'+(correct?' good':''));answer.setAttribute('role','status');answer.setAttribute('aria-live','polite');
- if(feedback){answer.append(e('b','',correct?'✦ Вось гэта так!':locked?'Зараз разбяром':'Паспрабуй яшчэ'),p(feedback));if(celebrate)answer.append(overlay())}
- paper.append(answer);
- const actions=e('div','actions');
- if(!locked){
-  const submit=b('Праверыць',()=>{
-    correct=check(s,now);locked=correct||mode==='exam';celebrate=correct;
-    if(correct){score++;feedback=s.success}else if(locked){feedback=s.success}else {feedback='Паглядзі яшчэ раз. Падказка Ух дапаможа знайсці, з чаго пачаць.'}
-    rerender(locked?'next':'hint');
-  },'primary check','check');submit.disabled=!filled;actions.append(submit);
-  if(mode==='practice')actions.append(b(showHint?'Схаваць падказку':'✧ Падказка Ух',()=>{showHint=!showHint;rerender('hint')},'ghost','hint'));
-  if(s.type==='build'&&row.length)actions.append(b('Ачысціць',()=>{row=[];feedback='';rerender('opt-'+s.options[0].id)},'ghost','reset'));
- }else actions.append(b(n+1===list.length?(mode==='exam'?'Вынік праверкі →':'Да праверкі →'):'Далей →',()=>{
-  if(n+1<list.length){n++;reset();go('task');return}if(mode==='practice'){go('exam');return}finish();
- },'primary','next'));
- paper.append(actions);
- if(showHint&&!locked){const q=p(s.hint,'hint-strip');q.lang='ru';q.setAttribute('role','status');paper.append(q)}
- return h;
+let turn=0,advance,fx,talk,bed,auto=false,voiceKey='',gesture=null,skip=false;
+const prefs=()=>root.TopouhAudio?.get()||{effects:true,music:true};
+const visible=()=>!d.hidden&&!root.frameElement?.hidden;
+const noise=(key,vol=.24)=>{
+ if(!visible()||!prefs().effects||!root.BeVoice?.[key])return;
+ fx?.pause();fx=new Audio(root.BeVoice[key]);fx.volume=vol;fx.play().catch(()=>{});
+};
+function hush(){if(talk){talk.onended=null;talk.pause();talk=null}}
+function say(k){
+ hush();if(!visible()||!prefs().effects||!root.BeVoice?.[k])return;
+ talk=new Audio(root.BeVoice[k]);talk.volume=.91;talk.play().catch(()=>{})
 }
+function background(){
+ const active=visible()&&['task','result','exam','intro'].includes(view);
+ root.TopouhAudio?.duck(active);
+ if(!active||!prefs().effects||!prefs().music||!root.BeVoice?.fxfield){bed?.pause();return}
+ if(!bed){bed=new Audio(root.BeVoice.fxfield);bed.loop=true;bed.volume=.015}
+ if(bed.paused)bed.play().catch(()=>{})
+}
+function cancel(){clearTimeout(advance);auto=false;app.querySelector('[data-key="pause"]')?.remove()}
+function quiet(){cancel();hush();fx?.pause();gesture?.()}
+function react(){if(!visible()||!prefs().effects)quiet();background()}
+root.addEventListener('pagehide',()=>{quiet();bed?.pause();root.TopouhAudio?.duck(false)});
+d.addEventListener('visibilitychange',react);root.addEventListener('topouh-audio-change',react);
+if(root.frameElement){root.parent.addEventListener('topouh-audio-change',react);new MutationObserver(react).observe(root.frameElement,{attributes:true,attributeFilter:['hidden']})}
+function mascot(i){const img=e('img','friend');img.alt='';img.draggable=false;img.src=portraits[i];return img}
+function image(id){
+ const svg=d.createElementNS(sv,'svg'),use=d.createElementNS(sv,'use');svg.setAttribute('class','stamp');svg.setAttribute('aria-hidden','true');svg.setAttribute('viewBox','0 0 64 64');use.setAttribute('href','belarusian-assets/workshop-icons.svg#vis-'+id);svg.append(use);return svg
+}
+const portraits=['belarusian-assets/ukh-guide.svg','belarusian-assets/ukh-celebrate.svg','belarusian-assets/ukh.svg','belarusian-assets/topa.svg'];
+function celebrateAt(panel,label){if(!panel)return;panel.querySelector('.joy-tag')?.remove();const tag=e('strong','joy-tag','★ '+label);tag.setAttribute('role','status');panel.append(tag,overlay());setTimeout(()=>tag.remove(),1800)}
+const praise=[['great','Малайчына!'],['excellent','Выдатна!'],['nice','Цудоўна!'],['right','Брава!']];
+function step(){return lessons[ix][mode==='exam'?'exam':'steps'][n]}
+function readyStep(){
+ const s=step();
+ s.options=mix(s.options);if(s.groups)s.groups=mix(s.groups);
+ if(s.type==='build'&&s.answer.every((x,i)=>s.options[i].id===x))s.options.push(s.options.shift());
+ if(s.type==='match'&&s.groups.every((x,i)=>s.answer[s.options[i].id]===x.id))s.groups.push(s.groups.shift());
+ voiceKey=mode==='exam'?'':s.type==='match'?'pair':s.type==='build'&&s.pic&&[0,1,2,5,6,7,8,9].includes(ix%14)&&ix!==17?'word':s.type==='pick'?'pick':'';
+ if(s.type==='build'&&s.pic&&[3,4,10,11,12,13].includes(ix%14))voiceKey='read';
+ go('task');say(voiceKey)
+}
+function nextStep(){
+ if(!locked||view!=='task')return;
+ quiet();if(n+1<(mode==='exam'?2:7)){n++;reset();readyStep();return}
+ if(mode==='practice'){go('exam');say('exam')}else finish();
+}
+function submit(){
+ if(locked)return;
+ const s=step(),value=s.type==='pick'?selected:s.type==='build'?row:placed;
+ correct=check(s,value);locked=correct||mode==='exam';showHint=false;selected=s.type==='pick'?selected:null;
+ if(correct){
+  score++;feedback=s.success;celebrate=true;auto=true
+ }else{feedback=locked?s.success:'Паспрабуй яшчэ раз. '+(s.type==='pick'?'Выберы іншую картку.':'Выпраў выдзеленыя карткі.')}
+ rerender(locked?'next':'hint');
+ if(correct){
+  const [key,label]=praise[(ix+turn+n+(mode==='exam'?7:0))%praise.length];
+  const panel=app.querySelector('.island');
+  celebrateAt(panel,label);noise('fxstar');say(key);
+  advance=setTimeout(()=>{if(auto&&visible())nextStep()},Math.min(6500,Math.max(2600,1100+feedback.length*47)))
+ }else{noise('fxoops');if(!locked)say('retry');else hush()}
+}
+function place(s,id,group){
+ if(locked||!s.options.some(o=>o.id===id))return;
+ if(s.type==='build'){
+  if(row.includes(id)||row.length>=s.answer.length)return;
+  row.push(id)
+ }else if(group){
+  if(!s.groups.some(g=>g.id===group))return;
+  if(s.type==='match'){const old=placed[id];for(const k in placed)if(k!==id&&placed[k]===group){if(old)placed[k]=old;else delete placed[k]}}
+  placed[id]=group;selected=null
+ }else if(s.type==='pick')selected=id;
+ else if(selected===id){delete placed[id];selected=null}
+ else selected=id;
+ feedback='';showHint=false;noise('fxtap',.14);rerender('opt-'+id)
+}
+function grab(el,s,id){
+ el.classList.add('movable');
+ el.onpointerdown=ev=>{
+  if(!ev.isPrimary||ev.button!==0||locked||el.disabled)return;
+  const x=ev.clientX,y=ev.clientY;let ghost,target;
+  el.setPointerCapture(ev.pointerId);
+  const point=evt=>d.elementFromPoint(evt.clientX,evt.clientY)?.closest('[data-bin]');
+  el.onpointermove=evt=>{
+   if(!ghost&&Math.hypot(evt.clientX-x,evt.clientY-y)<7)return;
+   if(!ghost){ghost=el.cloneNode(true);ghost.classList.add('flying');ghost.removeAttribute('data-key');app.append(ghost)}
+   ghost.style.left=evt.clientX+'px';ghost.style.top=evt.clientY+'px';target?.classList.remove('over');target=point(evt);target?.classList.add('over')
+  };
+  const end=evt=>{
+   el.onpointerup=el.onpointercancel=el.onlostpointercapture=el.onpointermove=null;gesture=null;
+   if(!ghost)return;
+   const dest=evt?.type==='pointerup'?point(evt):null;
+   ghost.remove();target?.classList.remove('over');skip=true;setTimeout(()=>skip=false,0);
+   if(dest)place(s,id,dest.dataset.bin)
+  };
+  gesture=end;el.onpointerup=el.onpointercancel=el.onlostpointercapture=end;
+ }
+}
+function taskPanel(){
+ const l=lessons[ix],s=step(),exam=mode==='exam',build=s.type==='build',pick=s.type==='pick',bins=!!s.groups;
+ const nav=put(e('nav','coursebar'),b('← Усе тэмы',showHome,'ghost','back'),e('b','',exam?'Міні-экзамен':l.title));
+ const mute=b(prefs().effects?'Гук ✓':'Без гуку',()=>{root.TopouhAudio?.set('effects',!prefs().effects);if(prefs().effects&&!locked)say(voiceKey);cancel();rerender('sound')},'ghost','sound');nav.append(mute);
+ const track=e('div','be-track');track.setAttribute('aria-label','Крок '+(exam?n+8:n+1)+' з 9');
+ for(let i=0;i<9;i++)track.append(e('i',i<(exam?n+7:n)?'done':i===(exam?n+7:n)?'now':''));
+ const island=e('section','island zone'+(ix%3)),h=heading('h2',s.prompt);
+ const stamp=put(e('div','letterhead'),mascot(s.scene==='detect'?3:correct?1:0),put(e('div'),e('small','',exam?'Праверка · '+(n+1)+' з 2':(s.scene==='detect'?'Правер Топу':s.scene==='post'?'Лясная пошта':labels[s.type])+' · '+(n+1)+' з 7'),h));
+ if(s.pic)stamp.append(image(s.pic));
+ island.append(stamp);
+ const byId=id=>s.options.find(o=>o.id===id);
+ const missing=feedback&&!correct;
+ if(build){
+  const dest=e('div','assembly');dest.dataset.bin='row';
+  for(const [i,id] of row.entries()){
+   const token=b(byId(id).text,()=>{if(locked)return;row.splice(i,1);feedback='';rerender('opt-'+id)},'piece '+(missing&&id!==s.answer[i]?'wrong':''),'placed-'+id);
+   token.disabled=locked;dest.append(token)
+  }
+  for(let i=row.length;i<s.answer.length;i++)dest.append(e('span','slot',String(i+1)));
+  island.append(dest)
+ }
+ const deck=e('div','deck '+(pick?'answers':'')+(s.options.length>4?' many':''));
+ for(const t of s.options){
+  const button=b('',()=>{if(!skip)place(s,t.id)},'piece'+(selected===t.id?' chosen':'')+(build&&row.includes(t.id)?' used':'')+(pick&&locked&&t.id===s.answer?' right':'')+(missing&&(pick?selected===t.id:bins&&placed[t.id]!==s.answer[t.id])?' wrong':''),'opt-'+t.id);
+  button.disabled=locked||(build&&(row.includes(t.id)||row.length===s.answer.length));button.setAttribute('aria-pressed',String(selected===t.id));
+  if(t.icon)button.append(icon(t.icon,'mark'));
+  button.append(e('span','',t.text));
+  if(bins&&placed[t.id])button.append(e('small','picked',s.groups.find(g=>g.id===placed[t.id]).text));
+  if(!pick)grab(button,s,t.id);deck.append(button)
+ }
+ island.append(deck);
+ if(bins){
+  const groups=e('div','shelves');
+  for(const g of s.groups){
+   const bin=b('',()=>{if(selected)place(s,selected,g.id)},'shelf','group-'+g.id);bin.disabled=locked;bin.dataset.bin=g.id;
+   const given=s.options.filter(o=>placed[o.id]===g.id).map(o=>o.text);
+   put(bin,e('b','',g.text),e('span','',given.length?given.join(' · '):'+'));groups.append(bin)
+  }
+  island.append(groups)
+ }
+ const help=pick?'Выберы адзін адказ.':build?'Націскай па парадку або цягні карткі ў радок. Націск на картку ў радку верне яе.':'Перацягні картку або націсні на яе і на патрэбную групу.';
+ const bar=e('div','below'),note=e('span','remark',showHint?s.hint:feedback||help);
+ note.setAttribute('role','status');if(showHint)note.lang='ru';
+ const controls=e('div','tools');
+ if(!locked){
+  if(!exam){if(voiceKey&&prefs().effects){const replay=b('↻',()=>say(voiceKey),'ghost','voice');replay.setAttribute('aria-label','Паўтарыць услых');controls.append(replay)}
+   controls.append(b(showHint?'Схаваць':'Падказка',()=>{showHint=!showHint;rerender('hint')},'ghost','hint'));
+   if(!pick)controls.append(b('Ачысціць',()=>{reset();rerender('reset')},'ghost','reset'))
+  }
+  const checkBtn=b('Праверыць',submit,'primary','check');checkBtn.disabled=pick?!selected:build?row.length!==s.answer.length:Object.keys(placed).length!==s.options.length;controls.append(checkBtn)
+ }else{
+  if(auto)controls.append(b('Ⅱ Паўза',()=>{cancel();focus(controls.lastChild)},'ghost','pause'));
+  controls.append(b(exam&&n===1?'Вынік →':!exam&&n===6?'Да праверкі →':'Далей →',nextStep,'primary','next'))
+ }
+ put(bar,mascot(s.scene==='detect'?0:3),note,controls);
+ app.append(nav,track,island,bar);return h
+}
+
 function examIntro(){
  const l=lessons[ix],panel=layout(l,'Якая ты ўважлівая! Цяпер — два новыя заданні.','letters','✦'),h=heading('h1','Міні-экзамен');
  put(panel,e('span','typepill','Трэніроўка пройдзена'),h,p('Адкажы правільна на абодва заданні, каб адкрыць наступную тэму. Калі нешта не атрымаецца, можна паўтарыць.','intro'),put(e('div','actions'),b('Пачаць праверку →',()=>start('exam'),'primary'),b('Паўтарыць трэніроўку',()=>start('practice'))));
@@ -208,12 +347,12 @@ function finish(){
  const l=lessons[ix],pass=score===l.exam.length;rewardText='';
  if(pass&&!embedded){earned.add(l.id);rewardText='Тэма адкрыта ў гэтым сеансе.'}
  else if(pass){pending=l.id;rewardText=earned.has(l.id)?'Зорачкі ўжо былі налічаны.':'Залічваем вынік…';send('complete',l.id)}
- go('result');
+ go('result');if(pass){celebrateAt(app.querySelector('.paper'),'Малайчына!');noise('fxwin');say('win')}
 }
 function resultPanel(){
  const l=lessons[ix],pass=score===l.exam.length, paper=layout(l,pass?'Супер! У цябе атрымалася.':'Памылкі — частка навучання. Патрэніруемся і паспрабуем яшчэ.','story','✦');
  const h=heading('h1',pass?'Тэма пройдзена!':'Яшчэ адна спроба?');
- const res=p(pass?rewardText:score+' з '+l.exam.length+' правільна','result-award');res.id='award-status';res.setAttribute('role','status');put(paper,e('span','typepill',pass?score+' / '+l.exam.length+' · Праверка пройдзена':'Праверка'),h,res,
+ const res=p(pass?rewardText:score+' з '+l.exam.length+' правільна','result-award');res.id='award-status';res.setAttribute('role','status');put(paper,e('span','typepill',pass?score+' / '+l.exam.length+' · Праверка пройдзена':'Праверка'),h,...(pass?[e('div','be-trophy','🏆')]:[]),res,
  p(pass?'Зорачкі можна выдаткаваць на рэчы для Ух.':'Паглядзі, як працуюць заданні, і вярніся на праверку. Залічваецца 2 з 2.','result-note'));
  const actions=e('div','actions');
  if(pass&&ix+1<lessons.length&&allowed(lessons,earned,ix+1))actions.append(b('Наступная тэма →',()=>intro(ix+1),'primary','result-next'));
@@ -224,7 +363,7 @@ function resultPanel(){
 function paint(focusTitle){
  app.replaceChildren();walletPaint();
  const h=view==='home'?hero():view==='intro'?introPanel():view==='task'?taskPanel():view==='exam'?examIntro():resultPanel();
- if(focusTitle)focus(h);
+ background();if(focusTitle)focus(h);
 }
 root.addEventListener('message',ev=>{
  const s=ev.data;if(!embedded||ev.source!==root.parent||ev.origin!==origin||!s||s.type!=='topouh-be:state'||!['snapshot','awarded'].includes(s.action)||!Number.isFinite(s.stars)||!Array.isArray(s.earned))return;
@@ -232,7 +371,7 @@ root.addEventListener('message',ev=>{
  busReady=true;d.getElementById('balance').textContent=String(s.stars);earned.clear();for(const id of s.earned)if(key.test(id))earned.add(id);
  if(s.action==='awarded'&&pending===s.lesson){
   pending=null;rewardText=s.delta===3?'+3 зорачкі ў скарбонку':earned.has(s.lesson)?'Зорачкі ўжо былі налічаны.':'Не ўдалося залічыць. Вярніся да папярэдняй тэмы.';celebrate=s.delta===3;
-  rerender(currentFocus);return;
+  rerender(currentFocus);if(s.delta===3)celebrateAt(app.querySelector('.paper'),'Малайчына!');return;
  }
  if(++seen===1&&view==='home'){routeFromURL();return}
  if(view==='home'||view==='result')rerender(currentFocus);else walletPaint();
