@@ -376,6 +376,10 @@ function renderMath(c,moduleId){
  const nav=el('nav','','math-nav');nav.setAttribute('aria-label',bel?'Навігацыя па прадмеце':'Навигация по предмету');
  nav.append(bn(tr('Все предметы'),'math-back routeB',home));
  if(group)nav.append(bn(name,'math-back routeB',()=>openGroup('')));
+ if(c.id==='en'&&(!group||group.id==='base')){
+  const sky=el('a','Цвета в небе · Тренировка с Ухом','math-back');
+  sky.href='english-kites.html';sky.target='_top';sky.style.textDecoration='none';nav.append(sky);
+ }
  if(c.id==='math'&&(!group||group.id==='base')){
   const sea=el('a','Состав числа до 10 · Морская тренировка','math-back');
   sea.href='math-sea.html';sea.target='_top';sea.style.textDecoration='none';nav.append(sea);
